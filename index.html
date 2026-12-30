@@ -1,0 +1,506 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Lost & Found</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f3f5fb;
+  color: #20243a;
+}
+
+header {
+  background: #242b55;
+  color: white;
+  padding: 22px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+header h2 {
+  font-size: 24px;
+}
+
+header span {
+  color: #8ee6d0;
+}
+
+.container {
+  width: 90%;
+  max-width: 1100px;
+  margin: 35px auto;
+}
+
+.hero {
+  background: linear-gradient(120deg,#242b55,#5868a9);
+  color: white;
+  padding: 35px;
+  border-radius: 16px;
+  margin-bottom: 25px;
+}
+
+.hero h1 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  line-height: 1.6;
+  color: #e1e5ff;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.stat {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0000000c;
+}
+
+.stat h2 {
+  color: #5868a9;
+  margin-top: 10px;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.panel {
+  background: white;
+  padding: 22px;
+  border-radius: 13px;
+  box-shadow: 0 3px 12px #0000000c;
+}
+
+.panel h2 {
+  margin-bottom: 18px;
+  font-size: 20px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 13px;
+  border: 1px solid #d9dce8;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 75px;
+}
+
+button {
+  background: #5868a9;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 17px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #38477f;
+}
+
+.submit-btn {
+  width: 100%;
+}
+
+.search {
+  display: flex;
+  gap: 10px;
+}
+
+.search input {
+  flex: 1;
+}
+
+.items {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 14px;
+}
+
+.item {
+  border: 1px solid #e5e7ef;
+  padding: 16px;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.item h3 {
+  margin: 10px 0;
+}
+
+.item p {
+  color: #666d80;
+  font-size: 13px;
+  margin: 7px 0;
+  line-height: 1.5;
+}
+
+.tag {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  background: #e5f5ee;
+  color: #16734e;
+}
+
+.found {
+  background: #e4edff;
+  color: #3556a2;
+}
+
+.match {
+  color: #16835b;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.delete-btn {
+  background: #e74c3c;
+  margin-top: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.empty {
+  color: #777;
+  padding: 25px 0;
+  text-align: center;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777;
+}
+
+@media(max-width:750px) {
+  .main {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .items {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🔎 Smart <span>Lost & Found</span></h2>
+  <p>Find What You Lost!</p>
+</header>
+
+<div class="container">
+
+  <section class="hero">
+    <h1>Lost Something? Let's Find It!</h1>
+    <p>
+      A smart platform for reporting lost and found items.
+      Help your community return things to their owners.
+    </p>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <p>Total Reports</p>
+      <h2 id="total">0</h2>
+    </div>
+
+    <div class="stat">
+      <p>Lost Items</p>
+      <h2 id="lostCount">0</h2>
+    </div>
+
+    <div class="stat">
+      <p>Found Items</p>
+      <h2 id="foundCount">0</h2>
+    </div>
+  </section>
+
+  <section class="main">
+
+    <div class="panel">
+      <h2>📝 Report an Item</h2>
+
+      <form id="itemForm">
+
+        <input
+          type="text"
+          id="itemName"
+          placeholder="Item Name"
+          required
+        >
+
+        <select id="category" required>
+          <option value="">Select Category</option>
+          <option>Electronics</option>
+          <option>Documents</option>
+          <option>Accessories</option>
+          <option>Books</option>
+          <option>Others</option>
+        </select>
+
+        <select id="type" required>
+          <option value="">Select Report Type</option>
+          <option value="Lost">Lost Item</option>
+          <option value="Found">Found Item</option>
+        </select>
+
+        <input
+          type="text"
+          id="location"
+          placeholder="Location"
+          required
+        >
+
+        <input
+          type="text"
+          id="contact"
+          placeholder="Contact Information"
+          required
+        >
+
+        <textarea
+          id="description"
+          placeholder="Describe your item..."
+          required
+        ></textarea>
+
+        <button class="submit-btn" type="submit">
+          Submit Report
+        </button>
+
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>📦 Recent Reports</h2>
+
+      <div class="search">
+        <input
+          type="text"
+          id="search"
+          placeholder="Search an item..."
+        >
+      </div>
+
+      <select id="filter">
+        <option value="All">All Items</option>
+        <option value="Lost">Lost Items</option>
+        <option value="Found">Found Items</option>
+      </select>
+
+      <div class="items" id="itemsList"></div>
+
+    </div>
+
+  </section>
+
+</div>
+
+<footer>
+  © 2026 Smart Lost & Found | Web Development Project
+</footer>
+
+<script>
+
+let items = JSON.parse(
+  localStorage.getItem("lostFoundItems") || "[]"
+);
+
+const form = document.getElementById("itemForm");
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const item = {
+    id: Date.now(),
+    name: document.getElementById("itemName").value.trim(),
+    category: document.getElementById("category").value,
+    type: document.getElementById("type").value,
+    location: document.getElementById("location").value.trim(),
+    contact: document.getElementById("contact").value.trim(),
+    description: document.getElementById("description").value.trim()
+  };
+
+  items.unshift(item);
+
+  saveData();
+  form.reset();
+
+  alert("Your report has been submitted!");
+});
+
+function saveData() {
+  localStorage.setItem("lostFoundItems", JSON.stringify(items));
+  displayItems();
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById("total").innerText = items.length;
+
+  document.getElementById("lostCount").innerText =
+    items.filter(i => i.type === "Lost").length;
+
+  document.getElementById("foundCount").innerText =
+    items.filter(i => i.type === "Found").length;
+}
+
+// Find matching reports
+function isMatch(item) {
+  return items.some(other => {
+    if (item.id === other.id || item.type === other.type) {
+      return false;
+    }
+
+    const sameName =
+      item.name.toLowerCase() === other.name.toLowerCase();
+
+    const sameCategory = item.category === other.category;
+
+    return sameName && sameCategory;
+  });
+}
+
+function displayItems() {
+
+  const list = document.getElementById("itemsList");
+  const search = document.getElementById("search")
+    .value.toLowerCase();
+
+  const filter = document.getElementById("filter").value;
+
+  list.innerHTML = "";
+
+  const filtered = items.filter(item => {
+    const matchesSearch =
+      item.name.toLowerCase().includes(search) ||
+      item.category.toLowerCase().includes(search) ||
+      item.location.toLowerCase().includes(search);
+
+    const matchesType =
+      filter === "All" || item.type === filter;
+
+    return matchesSearch && matchesType;
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML =
+      '<p class="empty">No reports found!</p>';
+    return;
+  }
+
+  filtered.forEach(item => {
+
+    const card = document.createElement("div");
+    card.className = "item";
+
+    const tagClass =
+      item.type === "Found" ? "tag found" : "tag";
+
+    const matchText = isMatch(item)
+      ? '<p class="match">✓ Possible matching report found!</p>'
+      : "";
+
+    const title = document.createElement("h3");
+    title.textContent = item.name;
+
+    const tag = document.createElement("span");
+    tag.className = tagClass;
+    tag.textContent = item.type;
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + item.category;
+
+    const location = document.createElement("p");
+    location.textContent = "Location: " + item.location;
+
+    const description = document.createElement("p");
+    description.textContent = item.description;
+
+    const contact = document.createElement("p");
+    contact.textContent = "Contact: " + item.contact;
+
+    const match = document.createElement("p");
+    match.className = "match";
+    match.textContent = isMatch(item)
+      ? "✓ Possible matching report found!"
+      : "";
+
+    const del = document.createElement("button");
+    del.className = "delete-btn";
+    del.textContent = "Delete Report";
+
+    del.addEventListener("click", function() {
+      if (confirm("Delete this report?")) {
+        items = items.filter(i => i.id !== item.id);
+        saveData();
+      }
+    });
+
+    card.append(
+      title, tag, category, location,
+      description, contact, match, del
+    );
+
+    list.appendChild(card);
+
+  });
+}
+
+document.getElementById("search")
+  .addEventListener("input", displayItems);
+
+document.getElementById("filter")
+  .addEventListener("change", displayItems);
+
+displayItems();
+updateStats();
+
+</script>
+
+</body>
+</html>
